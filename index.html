@@ -1,0 +1,10 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>Una sorpresa ♥</title><style>body{background:#fff5e9;text-align:center;color:#a52c49;font:24px Georgia;padding:20vh 6vw}</style><p id="msg">Abriendo tu sorpresa… ♥</p><script>
+(async()=>{
+const s=location.hash.slice(1);
+if(!/^[0-9a-f]{64}$/.test(s))throw Error();
+const key=await crypto.subtle.importKey('raw',Uint8Array.from(s.match(/../g),x=>parseInt(x,16)),'AES-GCM',false,['decrypt']);
+const bytes=new Uint8Array(await (await fetch('recuerdo.bin')).arrayBuffer());
+const html=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12));
+document.open();document.write(new TextDecoder().decode(html));document.close()
+})().catch(()=>document.querySelector('#msg').textContent='No pude abrir la sorpresa. Revisa tu conexión y abre el enlace completo, incluido lo que viene después del #.')
+</script></html>
